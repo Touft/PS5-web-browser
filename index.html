@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>Ps5 Web Browser</title>
+<link rel="preconnect" href="https://suggestqueries.google.com">
+<link rel="preconnect" href="https://www.google.com">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: radial-gradient(1200px 600px at 50% -10%, #1b1d26 0%, #0c0c0f 60%);
+    color: #fff;
+    font-family: Arial, Helvetica, sans-serif;
+  }
+  main { width: 100%; max-width: 720px; text-align: center; }
+  h1 { margin: 0 0 26px; font-size: clamp(1.8rem, 5vw, 2.6rem); }
+  .g1 { color: #4285f4; } .g2 { color: #ea4335; } .g3 { color: #fbbc05; } .g4 { color: #34a853; }
+  .bar { position: relative; }
+  .search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #17171b;
+    border: 1px solid #2b2c31;
+    border-radius: 999px;
+    padding: 6px 6px 6px 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.45);
+    transition: border-color .2s ease;
+  }
+  .search:focus-within { border-color: #4285f4; box-shadow: 0 10px 34px rgba(66,133,244,.28); }
+  .search input {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    border: 0;
+    outline: 0;
+    color: #fff;
+    font-size: 1.05rem;
+    padding: 12px 0;
+  }
+  .search input::placeholder { color: #77777f; }
+  .search button {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 50%;
+    background: #202125;
+    cursor: pointer;
+    transition: background-color .2s ease;
+  }
+  .search button:hover, .search button:focus { background: #2f3138; outline: 0; }
+  #ac {
+    display: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 6px);
+    z-index: 20;
+    background: #17171b;
+    border: 1px solid #2b2c31;
+    border-radius: 16px;
+    box-shadow: 0 16px 36px rgba(0,0,0,.55);
+    overflow: hidden;
+    text-align: left;
+  }
+  #ac div { padding: 11px 20px; font-size: 1rem; color: #dfe1e5; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #ac div:hover, #ac div.on { background: #2a2c33; color: #fff; }
+  #tiles { display: flex; flex-wrap: wrap; justify-content: center; margin-top: 20px; }
+  .tile, #edit, #ed button { border: 1px solid #2b2c31; background: #17171b; color: #dfe1e5; font: inherit; cursor: pointer; }
+  .tile { width: 108px; margin: 6px; padding: 14px 8px; border-radius: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tile b { display: block; font-size: 1.6rem; margin-bottom: 6px; color: #4285f4; }
+  .tile:hover, .tile:focus, #edit:hover, #ed button:hover { background: #2a2c33; }
+  .editing .tile { border-style: dashed; border-color: #fbbc05; }
+  #edit { margin-top: 10px; padding: 8px 18px; border-radius: 999px; }
+  #ed { display: none; margin-top: 14px; }
+  #ed input { width: 100%; margin-bottom: 8px; padding: 12px 16px; border-radius: 12px; border: 1px solid #2b2c31; background: #17171b; color: #fff; font-size: 1rem; }
+  #ed button { margin: 4px; padding: 10px 18px; border-radius: 999px; }
+  #msg { color: #ea4335; min-height: 1.2em; margin: 8px 0 0; }
+</style>
+</head>
+<body>
+
+<main>
+  <h1><span class="g1">G</span><span class="g2">o</span><span class="g3">o</span><span class="g1">g</span><span class="g4">l</span><span class="g2">e</span></h1>
+
+  <div class="bar">
+    <form class="search" id="s" action="https://www.google.com/search" method="get" role="search">
+      <input type="text" id="q" name="q" placeholder="Rechercher sur Google..."
+             autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" autofocus
+             aria-label="Google Search" aria-controls="ac">
+      <input type="hidden" name="hl" value="fr">
+      <button type="submit" aria-label="Search">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="#9aa0a6" stroke-width="2"/>
+          <path d="M15.5 15.5 21 21" fill="none" stroke="#9aa0a6" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </form>
+    <div id="ac"></div>
+  </div>
+
+  <div id="tiles"></div>
+  <button type="button" id="edit">Modifier</button>
+  <form id="ed">
+    <input id="en" type="text" placeholder="Nom" aria-label="Nom" autocomplete="off">
+    <input id="eu" type="text" placeholder="Adresse (ex. youtube.com)" aria-label="Adresse" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button type="submit">Enregistrer</button>
+    <button type="button" id="del">Supprimer</button>
+    <button type="button" id="cancel">Annuler</button>
+  </form>
+  <p id="msg" role="status"></p>
+</main>
+
+<script>
+var f = document.getElementById("s"), i = document.getElementById("q"), ac = document.getElementById("ac"), cur = -1, tm = null, cache = Object.create(null);
+
+function go(q) { location.href = "https://www.google.com/search?q=" + encodeURIComponent(q) + "&hl=fr"; }
+
+f.addEventListener("submit", function (e) {
+    var v = i.value.trim();
+    if (!v) { e.preventDefault(); i.focus(); return; }
+    if (/^[^\s]+\.[a-z]{2,}(\/.*)?$/i.test(v) || /^https?:\/\//i.test(v)) {
+        e.preventDefault();
+        location.href = /^https?:\/\//i.test(v) ? v : "https://" + v;
+    }
+});
+
+// live suggestions (Google, JSONP through <script>: no CORS involved)
+function show(list) {
+    var frag = document.createDocumentFragment();
+    list.forEach(function (t) {
+        var r = document.createElement("div");
+        r.textContent = t;
+        frag.appendChild(r);
+    });
+    ac.innerHTML = ""; cur = -1;
+    ac.appendChild(frag);
+    ac.style.display = list.length ? "block" : "none";
+}
+window.__sg = function (d) {
+    cache[d[0]] = d[1] || [];
+    if (i.value.trim() !== d[0]) return;             // stale answer
+    show(cache[d[0]]);
+};
+i.addEventListener("input", function () {
+    clearTimeout(tm);
+    var v = i.value.trim();
+    if (!v) { ac.style.display = "none"; return; }
+    if (cache[v]) { show(cache[v]); return; }        // already fetched
+    tm = setTimeout(function () {
+        var sug = document.createElement("script");
+        sug.onload = sug.onerror = function () { sug.parentNode.removeChild(sug); };
+        sug.src = "https://suggestqueries.google.com/complete/search?client=firefox&q=" + encodeURIComponent(v) + "&callback=__sg";
+        document.body.appendChild(sug);
+    }, 120);
+});
+i.addEventListener("keydown", function (e) {
+    var it = ac.children, n = it.length;
+    if ((e.key === "ArrowDown" || e.key === "ArrowUp") && n) {
+        e.preventDefault();
+        cur = (cur + (e.key === "ArrowDown" ? 1 : -1) + n) % n;
+        for (var k = 0; k < n; k++) it[k].className = k === cur ? "on" : "";
+        i.value = it[cur].textContent;
+    } else if (e.key === "Enter" && cur > -1) {
+        e.preventDefault();
+        go(it[cur].textContent);
+    } else if (e.key === "Escape") {
+        ac.style.display = "none";
+    }
+});
+ac.addEventListener("mousedown", function (e) {         // mousedown keeps the focus (no blur)
+    if (e.target.tagName === "DIV") { e.preventDefault(); go(e.target.textContent); }
+});
+i.addEventListener("blur", function () { ac.style.display = "none"; });
+addEventListener("load", function () { i.focus(); });
+
+// shortcut tiles, saved in this browser
+(function () {
+    function el(id) { return document.getElementById(id); }
+    var box = el("tiles"), btn = el("edit"), ed = el("ed"), en = el("en"), eu = el("eu"), msg = el("msg");
+    var KEY = "tiles", editing = false, idx = -1;
+    var list = [{ n: "YouTube", u: "https://www.youtube.com" }, { n: "Wikipédia", u: "https://fr.wikipedia.org" }];
+    try {
+        var saved = JSON.parse(localStorage.getItem(KEY));
+        if (Array.isArray(saved)) list = saved;
+    } catch (e) {}
+
+    function save() {
+        try { localStorage.setItem(KEY, JSON.stringify(list)); msg.textContent = ""; }
+        catch (e) { msg.textContent = "Impossible d'enregistrer sur ce navigateur."; }
+    }
+    function tile(icon, name, action) {
+        var b = document.createElement("button"), c = document.createElement("b");
+        b.type = "button"; b.className = "tile"; b.title = name;
+        c.textContent = icon;
+        b.appendChild(c);
+        b.appendChild(document.createTextNode(name));
+        b.onclick = action;
+        box.appendChild(b);
+    }
+    function render() {
+        box.innerHTML = "";
+        box.className = editing ? "editing" : "";
+        list.forEach(function (t, k) {
+            tile(t.n.charAt(0).toUpperCase(), t.n, function () {
+                if (editing) open(k); else location.href = t.u;
+            });
+        });
+        tile("+", "Ajouter", function () { open(-1); });
+        btn.textContent = editing ? "Terminé" : "Modifier";
+    }
+    function open(k) {
+        idx = k;
+        en.value = k < 0 ? "" : list[k].n;
+        eu.value = k < 0 ? "" : list[k].u;
+        el("del").style.display = k < 0 ? "none" : "";
+        ed.style.display = "block";
+        msg.textContent = "";
+        en.focus();
+    }
+    function close() { ed.style.display = "none"; render(); }
+
+    ed.onsubmit = function (e) {
+        e.preventDefault();
+        var n = en.value.trim(), u = eu.value.trim();
+        if (!n || !u) { msg.textContent = "Il faut un nom et une adresse."; return; }
+        if (!/^https?:\/\//i.test(u)) u = "https://" + u;
+        if (idx < 0) list.push({ n: n, u: u }); else list[idx] = { n: n, u: u };
+        close(); save();
+    };
+    el("del").onclick = function () { list.splice(idx, 1); close(); save(); };
+    el("cancel").onclick = function () { msg.textContent = ""; close(); };
+    btn.onclick = function () { editing = !editing; msg.textContent = ""; close(); };
+    render();
+})();
+</script>
+
+</body>
+</html>
